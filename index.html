@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>רס"ר.ביטון</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<meta name="theme-color" content="#14150f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="רס״ר.ביטון" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="appbar-top">
+      <div class="appbar-text">
+        <div class="appbar-owner">רס״ר אוראל ביטון · סוללת אידו</div>
+        <h1 class="appbar-title">רס"ר<span class="dot">.</span>ביטון</h1>
+      </div>
+      <div class="appbar-controls">
+        <div class="swatch-row-mini" id="headerSwatches">
+          <button class="swatch-sm" style="background:#c99a3f" data-accent="amber" data-a="#c99a3f" data-as="#e3b354" data-ai="#211705" aria-label="ענבר"></button>
+          <button class="swatch-sm" style="background:#5b7a92" data-accent="blue" data-a="#5b7a92" data-as="#7ea0ba" data-ai="#0d151a" aria-label="כחול-אפור"></button>
+          <button class="swatch-sm" style="background:#6a8a56" data-accent="olive" data-a="#6a8a56" data-as="#89ac72" data-ai="#0f1a0a" aria-label="זית"></button>
+          <button class="swatch-sm" style="background:#9a6b62" data-accent="rose" data-a="#9a6b62" data-as="#bd8b81" data-ai="#1c0f0c" aria-label="חום-רוזה"></button>
+        </div>
+        <button id="themeToggleBtn" class="icon-btn" aria-label="החלפת ערכת נושא">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="installBanner" class="install-banner hidden">
+    <span class="install-banner-text">להתקנה על מסך הבית: לחץ <b>שיתוף</b> ⬆️ ואז <b>הוסף למסך הבית</b></span>
+    <button id="installBannerClose" aria-label="סגירה">✕</button>
+  </div>
+
+  <main id="screen">
+    <div class="screen-loading">טוען…</div>
+  </main>
+
+  <button id="fab" class="fab" aria-label="הוספת פריט">＋</button>
+
+  <nav class="tabbar">
+    <div class="tab-indicator" id="tabIndicator"></div>
+    <button class="tab active" data-tab="today">היום</button>
+    <button class="tab" data-tab="dashboard">בקרה</button>
+    <button class="tab" data-tab="tasks">משימות</button>
+    <button class="tab" data-tab="month">חודש</button>
+    <button class="tab" data-tab="settings">הגדרות</button>
+  </nav>
+
+  <div id="sheetOverlay" class="sheet-overlay hidden">
+    <div class="sheet" id="sheetBody"></div>
+  </div>
+
+  <div id="toast" class="toast hidden">
+    <span id="toastMsg"></span>
+    <button id="toastUndo">בטל</button>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

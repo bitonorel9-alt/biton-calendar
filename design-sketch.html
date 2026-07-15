@@ -1,0 +1,609 @@
+<title>רס"ר.ביטון — סקיצת עיצוב v2</title>
+<style>
+  :root{
+    --bg:#14150f; --surface:#1d1f17; --surface-2:#262820;
+    --ink:#ece7d6; --muted:#93937a; --hairline:rgba(236,231,214,0.14);
+    --accent:#c99a3f; --accent-strong:#e3b354; --accent-ink:#211705;
+    --critical:#b24632; --ok:#6a8a56;
+    --cat-shift:#5b7a92; --cat-training:#6a8a56; --cat-inspection:#c99a3f; --cat-personal:#9a6b62;
+    --radius:22px;
+  }
+  :root[data-theme="light"]{
+    --bg:#efe9d8; --surface:#f8f4e8; --surface-2:#e9e2cc;
+    --ink:#201f16; --muted:#6f6f57; --hairline:rgba(32,31,22,0.14);
+    --accent:#8a5f18; --accent-strong:#6d4a10; --accent-ink:#fbf3e1;
+    --critical:#963421; --ok:#45602f;
+    --cat-shift:#3c5c74; --cat-training:#45602f; --cat-inspection:#8a5f18; --cat-personal:#79463d;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#efe9d8; --surface:#f8f4e8; --surface-2:#e9e2cc;
+      --ink:#201f16; --muted:#6f6f57; --hairline:rgba(32,31,22,0.14);
+      --accent:#8a5f18; --accent-strong:#6d4a10; --accent-ink:#fbf3e1;
+      --critical:#963421; --ok:#45602f;
+      --cat-shift:#3c5c74; --cat-training:#45602f; --cat-inspection:#8a5f18; --cat-personal:#79463d;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0; padding:48px 24px 80px; direction:rtl;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--hairline) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, var(--hairline) 40px),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,"Segoe UI","Arial Hebrew","Noto Sans Hebrew",sans-serif;
+    min-height:100vh;
+  }
+  .mono{ font-family:ui-monospace,"SF Mono","Consolas","Roboto Mono",monospace; font-variant-numeric:tabular-nums; }
+
+  /* ---- header / control deck ---- */
+  .deck{ max-width:1180px; margin:0 auto 46px; }
+  .deck-top{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; border-bottom:1px solid var(--hairline); padding-bottom:22px; }
+  .brand-eyebrow{ font-size:12px; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; margin:0 0 6px; }
+  .brand-name{ font-size:40px; font-weight:800; margin:0; letter-spacing:-0.01em; text-wrap:balance; }
+  .brand-name span{ color:var(--accent); }
+  .brand-sub{ margin:6px 0 0; color:var(--muted); font-size:14.5px; max-width:52ch; }
+  .owner-tag{ margin:10px 0 0; display:inline-flex; align-items:center; gap:7px; font-size:12px; letter-spacing:.04em; color:var(--accent); background:var(--surface); border:1px solid var(--hairline); padding:5px 12px; border-radius:999px; }
+  .unit-tag{ font-size:10.5px; letter-spacing:.06em; color:var(--muted); text-align:center; margin-top:2px; }
+
+  .controls{ display:flex; gap:10px; align-items:center; }
+  .swatch-row{ display:flex; gap:7px; padding:6px 10px; background:var(--surface); border:1px solid var(--hairline); border-radius:999px; }
+  .swatch{ width:20px; height:20px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+  .swatch.active{ border-color:var(--ink); }
+  .theme-toggle{ display:flex; background:var(--surface); border:1px solid var(--hairline); border-radius:999px; padding:4px; gap:2px; }
+  .theme-toggle button{ border:0; background:transparent; color:var(--muted); font-family:inherit; font-size:12.5px; letter-spacing:.06em; padding:7px 14px; border-radius:999px; cursor:pointer; }
+  .theme-toggle button.active{ background:var(--accent); color:var(--accent-ink); font-weight:700; }
+
+  /* ---- ops board ---- */
+  .board{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+  @media (max-width:980px){ .board{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .board{ grid-template-columns:1fr; max-width:340px;} }
+
+  .frame-label{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; text-align:center; }
+  .phone{
+    background:var(--surface); border-radius:36px; padding:10px;
+    border:1px solid var(--hairline);
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+  .screen{
+    background:var(--bg); border-radius:26px; overflow:hidden; min-height:560px;
+    display:flex; flex-direction:column; position:relative;
+  }
+  .notch{ position:absolute; top:8px; left:50%; transform:translateX(-50%); width:70px; height:18px; background:var(--surface); border-radius:12px; z-index:5; }
+  .statusbar{ display:flex; justify-content:space-between; padding:16px 20px 4px; font-size:12px; color:var(--muted); }
+  .screen-body{ padding:16px 16px 20px; flex:1; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+
+  /* screen: today */
+  .today-head{ text-align:center; padding:6px 0 4px; }
+  .today-head .date{ font-size:12px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; }
+  .today-head .clock{ font-size:44px; font-weight:700; margin:4px 0; }
+  .timeline{ display:flex; flex-direction:column; gap:10px; }
+  .tl-item{ display:flex; gap:10px; background:var(--surface); border-radius:14px; padding:11px 13px; border-right:3px solid var(--cat); align-items:center; }
+  .tl-time{ font-size:13px; width:44px; flex-shrink:0; color:var(--muted); }
+  .tl-body{ flex:1; min-width:0; }
+  .tl-title{ font-size:14.5px; font-weight:600; }
+  .tl-meta{ font-size:11.5px; color:var(--muted); margin-top:2px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .bell{ width:14px; height:14px; opacity:.7; }
+  .chip{ display:inline-block; font-size:10.5px; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink); }
+  .fab{ position:absolute; bottom:18px; left:18px; width:50px; height:50px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:26px; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 24px -8px rgba(0,0,0,.5); z-index:4; }
+  .section-h{ display:flex; justify-content:space-between; align-items:baseline; }
+  .section-h .t{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .section-h .n{ font-size:11px; color:var(--muted); }
+
+  /* checklist items (shared: today mini-list + tasks screen) */
+  .check-item{ display:flex; gap:10px; align-items:flex-start; background:var(--surface); border-radius:14px; padding:10px 12px; transition:opacity .25s; }
+  .task-check{ width:21px; height:21px; border-radius:7px; border:2px solid var(--muted); flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; font-size:13px; color:transparent; cursor:pointer; transition:background .2s,border-color .2s; }
+  .check-item.done .task-check{ background:var(--ok); border-color:var(--ok); color:var(--bg); }
+  .check-item.done .task-title{ text-decoration:line-through; color:var(--muted); }
+  .check-item.done{ opacity:.7; }
+  .task-check.pop{ animation:pop .35s ease; }
+  @keyframes pop{ 0%{transform:scale(1);} 45%{transform:scale(1.35);} 100%{transform:scale(1);} }
+
+  /* screen: month */
+  .month-head{ display:flex; justify-content:space-between; align-items:center; padding:4px 2px 0; font-weight:700; font-size:16px; }
+  .grid7{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; text-align:center; }
+  .grid7 .dow{ font-size:10px; color:var(--muted); padding-bottom:4px; }
+  .day{ aspect-ratio:1; border-radius:10px; background:var(--surface); font-size:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--ink); position:relative; }
+  .day.muted{ color:var(--muted); opacity:.45; }
+  .day.sel{ outline:2px solid var(--accent); }
+  .dots{ display:flex; gap:2px; }
+  .dot{ width:4px; height:4px; border-radius:50%; }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); margin-top:2px; }
+  .legend span{ display:flex; align-items:center; gap:5px; }
+  .legend i{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .day-detail{ background:var(--surface); border-radius:14px; padding:12px 13px; flex:1; }
+  .day-detail .h{ font-size:12px; color:var(--muted); margin-bottom:8px; }
+
+  /* screen: tasks / drag-drop */
+  .slot{ display:flex; gap:10px; align-items:flex-start; }
+  .slot-time{ width:40px; flex-shrink:0; font-size:12px; color:var(--muted); padding-top:11px; }
+  .slot-tasks{ flex:1; min-height:44px; display:flex; flex-direction:column; gap:8px; border-radius:14px; padding:2px; transition:background .15s; }
+  .slot-tasks.drag-over{ background:var(--surface-2); outline:1.5px dashed var(--accent); }
+  .slot-tasks:empty::after{ content:"גרור משימה לכאן"; display:block; font-size:11px; color:var(--muted); border:1px dashed var(--hairline); border-radius:12px; padding:11px; text-align:center; }
+  .task-chip{ background:var(--surface); border-radius:14px; padding:9px 11px; border-right:3px solid var(--cat); display:flex; gap:9px; align-items:flex-start; cursor:grab; }
+  .task-chip.dragging{ opacity:.4; }
+  .task-chip .tl-title{ font-size:13.5px; }
+  .badge-recur{ font-size:10px; padding:1px 7px; border-radius:999px; background:var(--surface-2); color:var(--accent); border:1px solid var(--hairline); }
+  .tip-line{ font-size:11px; color:var(--accent); margin-top:3px; }
+  .anytime-box{ background:var(--surface-2); border-radius:14px; padding:10px 11px 4px; display:flex; flex-direction:column; gap:8px; }
+  .anytime-box .check-item{ background:var(--surface); }
+
+  /* screen: add sheet */
+  .sheet-title{ font-size:17px; font-weight:700; text-align:center; }
+  .field-label{ font-size:11px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+  .field{ background:var(--surface); border-radius:12px; padding:11px 13px; font-size:14px; }
+  .chiprow{ display:flex; flex-wrap:wrap; gap:7px; }
+  .pill{ font-size:12px; padding:7px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--hairline); color:var(--muted); cursor:pointer; }
+  .pill.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  .pill.day{ padding:7px 10px; min-width:30px; text-align:center; }
+  .row-split{ display:flex; gap:8px; }
+  .row-split .field{ flex:1; }
+  .toggle-row{ display:flex; justify-content:space-between; align-items:center; background:var(--surface); border-radius:12px; padding:11px 13px; }
+  .toggle-row .lbl{ font-size:13px; }
+  .toggle-row .sub{ font-size:11px; color:var(--muted); }
+  .switch{ width:38px; height:22px; border-radius:999px; background:var(--surface-2); position:relative; flex-shrink:0; cursor:pointer; }
+  .switch.on{ background:var(--accent); }
+  .switch i{ position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; background:var(--ink); }
+  .switch.on i{ right:auto; left:2px; background:var(--accent-ink); }
+  .save-btn{ margin-top:auto; background:var(--accent); color:var(--accent-ink); text-align:center; font-weight:700; font-size:14.5px; padding:13px; border-radius:14px; cursor:pointer; }
+  .voice-row{ display:flex; flex-direction:column; align-items:center; gap:8px; background:var(--surface); border-radius:14px; padding:14px; }
+  .mic-btn{ width:50px; height:50px; border-radius:50%; background:var(--surface-2); border:2px solid var(--hairline); display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; }
+  .mic-btn.rec{ background:var(--critical); border-color:var(--critical); color:var(--ink); animation:pulse 1.2s infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(178,70,50,.5);} 70%{box-shadow:0 0 0 14px rgba(178,70,50,0);} 100%{box-shadow:0 0 0 0 rgba(178,70,50,0);} }
+  .voice-note{ font-size:11px; color:var(--muted); text-align:center; }
+
+  /* screen: roster upload */
+  .dropzone{ border:1.5px dashed var(--hairline); border-radius:14px; padding:22px 14px; text-align:center; color:var(--muted); font-size:12.5px; cursor:pointer; }
+  .dropzone:hover{ border-color:var(--accent); color:var(--ink); }
+  .dropzone .ic{ font-size:22px; margin-bottom:6px; }
+  .roster-row{ display:flex; justify-content:space-between; align-items:center; background:var(--surface); border-radius:12px; padding:10px 12px; font-size:12.5px; }
+  .roster-row .who{ font-weight:600; }
+  .roster-row .when{ color:var(--muted); font-size:11.5px; }
+  .hidden{ display:none !important; }
+
+  /* screen: share/sync */
+  .avatar-row{ display:flex; align-items:center; gap:-8px; justify-content:center; padding:6px 0; }
+  .avatar{ width:52px; height:52px; border-radius:50%; background:var(--surface-2); border:2px solid var(--bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; margin-right:-12px; }
+  .avatar.you{ background:var(--accent); color:var(--accent-ink); }
+  .sync-pill{ align-self:center; font-size:11px; color:var(--ok); background:var(--surface); border:1px solid var(--hairline); padding:5px 12px; border-radius:999px; display:flex; align-items:center; gap:5px; }
+  .sync-pill i{ width:6px; height:6px; border-radius:50%; background:var(--ok); display:inline-block; }
+  .invite-btn{ background:var(--surface); border:1px solid var(--hairline); color:var(--ink); text-align:center; font-size:13px; font-weight:600; padding:12px; border-radius:12px; }
+
+  /* screen: dashboard */
+  .kpi-row{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .kpi{ background:var(--surface); border-radius:14px; padding:11px 12px; }
+  .kpi .v{ font-size:22px; font-weight:800; }
+  .kpi .l{ font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .attn-row{ display:flex; gap:8px; align-items:center; background:var(--surface-2); border-radius:12px; padding:9px 11px; font-size:12px; }
+  .attn-row .dot2{ width:7px; height:7px; border-radius:50%; background:var(--critical); flex-shrink:0; }
+
+  /* screen: settings */
+  .set-section{ display:flex; flex-direction:column; gap:8px; }
+  .set-h{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:2px 2px 0; }
+  .set-row{ display:flex; justify-content:space-between; align-items:center; background:var(--surface); border-radius:12px; padding:11px 13px; }
+  .set-row .lbl{ font-size:13.5px; }
+  .set-row .val{ font-size:12px; color:var(--muted); }
+  .storage-note{ background:var(--surface); border-radius:12px; padding:12px 13px; font-size:11.5px; color:var(--muted); line-height:1.5; display:flex; gap:8px; }
+  .storage-note b{ color:var(--ink); }
+
+  /* caption strip */
+  .notes{ max-width:1180px; margin:44px auto 0; border-top:1px solid var(--hairline); padding-top:22px; display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+  @media (max-width:980px){ .notes{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .notes{ grid-template-columns:1fr; max-width:340px; margin-inline:auto; } }
+  .note h4{ font-size:12.5px; margin:0 0 6px; color:var(--accent); }
+  .note p{ font-size:12.5px; color:var(--muted); line-height:1.6; margin:0; }
+</style>
+
+<div class="deck">
+  <div class="deck-top">
+    <div>
+      <p class="brand-eyebrow">גרסה 2</p>
+      <h1 class="brand-name">רס"ר<span>.</span>ביטון</h1>
+      <p class="owner-tag">רס״ר אוראל ביטון · סוללת אידו</p>
+      <p class="brand-sub">יומן, משימות ותורנויות במקום אחד — עם תזכורת שמגיעה בזמן, גרירה חופשית בין שעות, וסנכרון עם מי שעוזר לך לנהל את הלו״ז.</p>
+    </div>
+    <div class="controls">
+      <div class="swatch-row" id="swatches">
+        <button class="swatch active" style="background:#c99a3f" data-a="#c99a3f" data-as="#e3b354" data-ai="#211705"></button>
+        <button class="swatch" style="background:#5b7a92" data-a="#5b7a92" data-as="#7ea0ba" data-ai="#0d151a"></button>
+        <button class="swatch" style="background:#6a8a56" data-a="#6a8a56" data-as="#89ac72" data-ai="#0f1a0a"></button>
+        <button class="swatch" style="background:#9a6b62" data-a="#9a6b62" data-as="#bd8b81" data-ai="#1c0f0c"></button>
+      </div>
+      <div class="theme-toggle" id="themeToggle">
+        <button class="active" data-t="dark">כהה</button>
+        <button data-t="light">בהיר</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="board">
+
+  <div>
+    <p class="frame-label">היום</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>אייפון · רס"ר.ביטון</span></div>
+      <div class="screen-body">
+        <div class="today-head">
+          <div class="date">יום ג׳ · 14 ביולי</div>
+          <div class="clock mono">06:42</div>
+          <div class="unit-tag">רס״ר אוראל ביטון · סוללת אידו</div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item" style="--cat:var(--cat-shift)">
+            <div class="tl-time mono">06:00</div>
+            <div class="tl-body">
+              <div class="tl-title">תדריך בוקר — סוללה</div>
+              <div class="tl-meta"><span class="chip">משמרת</span> תזכורת הופעלה 🔔</div>
+            </div>
+          </div>
+          <div class="tl-item" style="--cat:var(--cat-inspection)">
+            <div class="tl-time mono">10:30</div>
+            <div class="tl-body">
+              <div class="tl-title">ביקורת נשק ואמל״ח</div>
+              <div class="tl-meta"><span class="chip">ביקורת</span> 15 דק׳ לפני</div>
+            </div>
+          </div>
+          <div class="tl-item" style="--cat:var(--cat-training)">
+            <div class="tl-time mono">13:00</div>
+            <div class="tl-body">
+              <div class="tl-title">אימון ירי — מטווח 3</div>
+              <div class="tl-meta"><span class="chip">אימון</span> שעה לפני</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-h"><span class="t">צ׳קליסט היום</span><span class="n">2/4</span></div>
+        <div class="timeline">
+          <div class="check-item done"><div class="task-check">✓</div><div class="tl-body"><div class="tl-title">לוודא נוכחות תורן שער</div></div></div>
+          <div class="check-item done"><div class="task-check">✓</div><div class="tl-body"><div class="tl-title">להעביר דו״ח נשק אתמול</div></div></div>
+          <div class="check-item"><div class="task-check">✓</div><div class="tl-body"><div class="tl-title">להזמין חדר תדריכים למחר</div></div></div>
+          <div class="check-item"><div class="task-check">✓</div><div class="tl-body"><div class="tl-title">לבדוק מלאי ערכות עזרה ראשונה</div></div></div>
+        </div>
+      </div>
+      <div class="fab">＋</div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">לוח בקרה</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>לוח בקרה</span></div>
+      <div class="screen-body">
+        <div class="unit-tag" style="margin-top:2px">רס״ר אוראל ביטון · סוללת אידו</div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="v mono">3</div><div class="l">אירועים היום</div></div>
+          <div class="kpi"><div class="v mono">2/4</div><div class="l">משימות בוצעו</div></div>
+          <div class="kpi"><div class="v mono">שלמה כ.</div><div class="l">תורן/ית היום</div></div>
+          <div class="kpi"><div class="v mono">1</div><div class="l">ממתין לטיפול</div></div>
+        </div>
+        <div class="section-h"><span class="t">דורש תשומת לב</span></div>
+        <div class="attn-row"><span class="dot2"></span>ביקורת נשק — עוד 3 שעות 47 דק׳</div>
+        <div class="attn-row"><span class="dot2" style="background:var(--accent)"></span>תורנות מטבח מתחילה מחר ב-06:00</div>
+        <div class="attn-row"><span class="dot2" style="background:var(--cat-shift)"></span>נועה (עוזרת) עדכנה אירוע לפני 4 דק׳</div>
+        <div class="section-h"><span class="t">היום בקצרה</span></div>
+        <div class="timeline">
+          <div class="tl-item" style="--cat:var(--cat-shift); padding:8px 10px;"><div class="tl-time mono">06:00</div><div class="tl-body"><div class="tl-title" style="font-size:13px">תדריך בוקר</div></div></div>
+          <div class="tl-item" style="--cat:var(--cat-inspection); padding:8px 10px;"><div class="tl-time mono">10:30</div><div class="tl-body"><div class="tl-title" style="font-size:13px">ביקורת נשק</div></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">משימות</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>משימות</span></div>
+      <div class="screen-body" id="tasksScreen">
+        <div class="section-h"><span class="t">גרור כדי לתזמן שעה</span></div>
+
+        <div class="slot">
+          <div class="slot-time mono">06:00</div>
+          <div class="slot-tasks">
+            <div class="task-chip" id="tk1" draggable="true" style="--cat:var(--cat-personal)">
+              <div class="task-check">✓</div>
+              <div class="tl-body"><div class="tl-title">ארוחת בוקר</div><div class="tl-meta"><span class="badge-recur">קבוע · א-ה</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="slot-time mono">10:30</div>
+          <div class="slot-tasks">
+            <div class="task-chip" id="tk2" draggable="true" style="--cat:var(--cat-inspection)">
+              <div class="task-check">✓</div>
+              <div class="tl-body"><div class="tl-title">ביקורת נשק ואמל״ח</div><div class="tip-line">טיפ: לוודא טפסים ונקיון משרד</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="slot">
+          <div class="slot-time mono">14:00</div>
+          <div class="slot-tasks"></div>
+        </div>
+        <div class="slot">
+          <div class="slot-time mono">18:00</div>
+          <div class="slot-tasks">
+            <div class="task-chip" id="tk3" draggable="true" style="--cat:var(--cat-training)">
+              <div class="task-check">✓</div>
+              <div class="tl-body"><div class="tl-title">אימון ירי — מטווח 3</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-h"><span class="t">ללא שעה קבועה</span><span class="n">גרור לשעה כדי לתזמן</span></div>
+        <div class="anytime-box" id="anytimeZone">
+          <div class="task-chip" id="tk4" draggable="true" style="--cat:var(--cat-shift)">
+            <div class="task-check">✓</div>
+            <div class="tl-body"><div class="tl-title">לעדכן יומן תורנות השבוע</div></div>
+          </div>
+          <div class="task-chip" id="tk5" draggable="true" style="--cat:var(--cat-personal)">
+            <div class="task-check">✓</div>
+            <div class="tl-body"><div class="tl-title">להזמין חדר ישיבות למחר</div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">חודש</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>יולי</span></div>
+      <div class="screen-body">
+        <div class="month-head"><span>‹</span><span>יולי 2026</span><span>›</span></div>
+        <div class="grid7">
+          <span class="dow">א׳</span><span class="dow">ב׳</span><span class="dow">ג׳</span><span class="dow">ד׳</span><span class="dow">ה׳</span><span class="dow">ו׳</span><span class="dow">ש׳</span>
+          <div class="day muted">28</div><div class="day muted">29</div><div class="day muted">30</div><div class="day">1</div><div class="day">2<div class="dots"><i class="dot" style="background:var(--cat-shift)"></i></div></div><div class="day">3</div><div class="day">4</div>
+          <div class="day">5</div><div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day">11</div>
+          <div class="day">12</div><div class="day">13</div><div class="day sel">14<div class="dots"><i class="dot" style="background:var(--cat-shift)"></i><i class="dot" style="background:var(--cat-inspection)"></i><i class="dot" style="background:var(--cat-training)"></i></div></div><div class="day">15</div><div class="day">16</div><div class="day">17</div><div class="day">18</div>
+          <div class="day">19</div><div class="day">20</div><div class="day">21</div><div class="day">22</div><div class="day">23</div><div class="day">24</div><div class="day">25</div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--cat-shift)"></i>משמרת</span>
+          <span><i style="background:var(--cat-training)"></i>אימון</span>
+          <span><i style="background:var(--cat-inspection)"></i>ביקורת</span>
+          <span><i style="background:var(--cat-personal)"></i>אישי</span>
+        </div>
+        <div class="day-detail">
+          <div class="h">14 ביולי · 4 אירועים</div>
+          <div class="timeline">
+            <div class="tl-item" style="--cat:var(--cat-shift); padding:8px 10px;">
+              <div class="tl-time mono">06:00</div><div class="tl-body"><div class="tl-title" style="font-size:13px">תדריך בוקר</div></div>
+            </div>
+            <div class="tl-item" style="--cat:var(--cat-inspection); padding:8px 10px;">
+              <div class="tl-time mono">10:30</div><div class="tl-body"><div class="tl-title" style="font-size:13px">ביקורת נשק</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">הוספת פריט</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>פריט חדש</span></div>
+      <div class="screen-body">
+        <div class="sheet-title">פריט חדש</div>
+        <div class="chiprow" style="justify-content:center">
+          <span class="pill on">אירוע</span><span class="pill">משימה</span>
+        </div>
+        <div class="voice-row">
+          <div class="mic-btn" id="micBtn">🎙️</div>
+          <div class="voice-note" id="micNote">הקלטה קולית להוספה מהירה</div>
+        </div>
+        <div>
+          <div class="field-label">סוג</div>
+          <div class="chiprow">
+            <span class="pill on">תדריך</span><span class="pill">משמרת</span><span class="pill">אימון</span><span class="pill">ביקורת</span><span class="pill">דו״ח</span><span class="pill">אישי</span>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">כותרת</div>
+          <div class="field" id="titleField">תדריך ערב — מוצב צפון</div>
+        </div>
+        <div class="row-split">
+          <div><div class="field-label">תאריך</div><div class="field mono">15.07</div></div>
+          <div><div class="field-label">שעה</div><div class="field mono" id="timeField">18:00</div></div>
+        </div>
+        <div class="toggle-row" id="recurToggleRow">
+          <div><div class="lbl">משימה קבועה</div><div class="sub">חוזרת בימים שתבחר</div></div>
+          <div class="switch" id="recurSwitch"><i></i></div>
+        </div>
+        <div class="chiprow" id="recurDays">
+          <span class="pill day">א</span><span class="pill day">ב</span><span class="pill day">ג</span><span class="pill day">ד</span><span class="pill day">ה</span><span class="pill day">ו</span><span class="pill day">ש</span>
+        </div>
+        <div>
+          <div class="field-label">להזכיר לי</div>
+          <div class="chiprow">
+            <span class="pill">בזמן</span><span class="pill on">15 דק׳ לפני</span><span class="pill">שעה לפני</span><span class="pill">יום לפני</span>
+          </div>
+        </div>
+        <div class="save-btn">שמור פריט</div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">תורנויות</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>תורנויות</span></div>
+      <div class="screen-body">
+        <div class="sheet-title" style="font-size:15px">רשימת תורנויות</div>
+        <div class="dropzone" id="rosterDrop">
+          <div class="ic">📄</div>
+          העלה קובץ Excel / Word עם לוח התורנויות — נזהה אוטומטית שם, תפקיד ותאריך
+        </div>
+        <div id="rosterParsed" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="section-h"><span class="t">זוהו מהקובץ</span><span class="n">torniyot_08.xlsx</span></div>
+          <div class="roster-row"><span class="who">תורן שער — רועי מ.</span><span class="when mono">21.07</span></div>
+          <div class="roster-row"><span class="who">תורנות מטבח — שלמה כ.</span><span class="when mono">15.07</span></div>
+          <div class="roster-row"><span class="who">תורן לילה — דניאל א.</span><span class="when mono">17.07</span></div>
+        </div>
+        <div>
+          <div class="field-label">להזכיר לי על תורנות שלי</div>
+          <div class="chiprow">
+            <span class="pill on">שבוע לפני</span><span class="pill on">יום לפני</span><span class="pill">בבוקר של היום</span>
+          </div>
+        </div>
+        <div class="storage-note"><span>ℹ️</span><span>העיבוד קורא רק שם / תפקיד / תאריך מהקובץ, לצורך תזמון תזכורת — לא שומר את הקובץ המקורי בענן.</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">שיתוף</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>שיתוף</span></div>
+      <div class="screen-body">
+        <div class="avatar-row">
+          <div class="avatar you">את/ה</div>
+          <div class="avatar">ת.ל</div>
+        </div>
+        <div class="sync-pill" style="margin:0 auto"><i></i>מסונכרן · לפני 2 דק׳</div>
+        <div>
+          <div class="field-label">הרשאה לעוזרת</div>
+          <div class="chiprow">
+            <span class="pill on">עריכה מלאה</span><span class="pill">צפייה בלבד</span>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="lbl">התראות גם לעוזרת</div><div class="sub">מקבלת את אותה תזכורת שלך</div></div>
+          <div class="switch on"><i></i></div>
+        </div>
+        <div class="invite-btn">שלח קישור הזמנה לעוזרת</div>
+        <div class="storage-note"><span>🔒</span><span>רק היומן והמשימות המשותפים עוברים לענן קטן ומאובטח כדי לאפשר סנכרון. שאר ההגדרות האישיות שלך נשארות במכשיר.</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div>
+    <p class="frame-label">הגדרות</p>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span class="mono">21:06</span><span>הגדרות</span></div>
+      <div class="screen-body">
+        <div class="set-section">
+          <div class="set-h">עיצוב</div>
+          <div class="set-row"><span class="lbl">ערכת נושא</span><span class="val">כהה · אוטומטי</span></div>
+          <div class="set-row"><span class="lbl">צבע מבצעי</span><span class="val">ענבר 🟠</span></div>
+        </div>
+        <div class="set-section">
+          <div class="set-h">התראות וקלט</div>
+          <div class="set-row"><span class="lbl">ברירת מחדל להזכרה</span><span class="val">15 דק׳ לפני</span></div>
+          <div class="toggle-row"><div><div class="lbl">קלט קולי</div><div class="sub">הוספת פריטים בדיבור</div></div><div class="switch on"><i></i></div></div>
+        </div>
+        <div class="set-section">
+          <div class="set-h">סנכרון ושיתוף</div>
+          <div class="set-row"><span class="lbl">שיתוף עם עוזרת</span><span class="val">מחובר ✓ ת.ל</span></div>
+          <div class="toggle-row"><div><div class="lbl">עבודה אופליין</div><div class="sub">שומר וממתין לחיבור</div></div><div class="switch on"><i></i></div></div>
+        </div>
+        <div class="set-section">
+          <div class="set-h">נתונים</div>
+          <div class="storage-note"><span>🔒</span><span>הנתונים האישיים שלך <b>נשמרים במכשיר</b>. רק פריטים משותפים ולוח תזכורות מסונכרנים כדי לאפשר שיתוף ו-Push גם כשהאפליקציה סגורה.</span></div>
+          <div class="set-row"><span class="lbl">גיבוי ידני</span><span class="val">ייצוא קובץ</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <div class="note"><h4>היום + צ׳קליסט</h4><p>ציר הזמן של האירועים נשאר למעלה, ומתחתיו צ׳קליסט קצר של משימות היום עם וי מסומן ואנימציה קלה בלחיצה — כדי שהכול באותו מבט אחד.</p></div>
+  <div class="note"><h4>לוח בקרה</h4><p>מסך תמונת-מצב: כמה אירועים היום, כמה משימות בוצעו, מי תורן, ומה דורש תשומת לב עכשיו — בלי לחפש בין מסכים.</p></div>
+  <div class="note"><h4>משימות + גרירה</h4><p>נסה לגרור פריט בין השעות, או מ"ללא שעה קבועה" לתוך שעה — בדיוק ההתנהגות שביקשת. וי על המשימה מסמן בוצע עם אנימציה.</p></div>
+  <div class="note"><h4>חודש</h4><p>נקודות צבע מתחת לכל יום מראות עומס לפי סוג בלי לפתוח את היום.</p></div>
+  <div class="note"><h4>הוספת פריט</h4><p>כפתור מיקרופון להקלטה קולית (נסה ללחוץ), מתג "משימה קבועה" שחושף בחירת ימים, ותזכורת לבחירה — הכול בטופס אחד.</p></div>
+  <div class="note"><h4>תורנויות</h4><p>העלאת קובץ Excel/Word עם התורנויות (נסה ללחוץ על אזור ההעלאה) — המערכת מזהה שם/תפקיד/תאריך ומתזמנת תזכורת שבוע ו/או יום לפני.</p></div>
+  <div class="note"><h4>שיתוף עם העוזרת</h4><p>קישור הזמנה, רמת הרשאה, וסטטוס סנכרון חי — רק המשותף עולה לענן, שאר הנתונים נשארים אצלך.</p></div>
+  <div class="note"><h4>הגדרות</h4><p>כולל כעת מצב אופליין, קלט קולי, וסטטוס השיתוף — עדיין עם שקיפות מלאה איפה כל נתון יושב.</p></div>
+</div>
+
+<script>
+  document.getElementById('swatches').addEventListener('click', e=>{
+    const b = e.target.closest('.swatch'); if(!b) return;
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+    b.classList.add('active');
+    const r = document.documentElement.style;
+    r.setProperty('--accent', b.dataset.a);
+    r.setProperty('--accent-strong', b.dataset.as);
+    r.setProperty('--accent-ink', b.dataset.ai);
+  });
+  document.getElementById('themeToggle').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#themeToggle button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.documentElement.setAttribute('data-theme', b.dataset.t);
+  });
+
+  document.querySelectorAll('.task-check').forEach(cb=>{
+    cb.addEventListener('click', e=>{
+      e.stopPropagation();
+      const item = cb.closest('.check-item') || cb.closest('.task-chip');
+      item.classList.toggle('done');
+      cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+    });
+  });
+
+  document.querySelectorAll('.slot-tasks, .anytime-box').forEach(zone=>{
+    zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', ()=> zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e=>{
+      e.preventDefault(); zone.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain');
+      const el = document.getElementById(id);
+      if(el) zone.appendChild(el);
+    });
+  });
+  document.querySelectorAll('.task-chip').forEach(chip=>{
+    chip.addEventListener('dragstart', e=>{
+      e.dataTransfer.setData('text/plain', chip.id);
+      setTimeout(()=>chip.classList.add('dragging'),0);
+    });
+    chip.addEventListener('dragend', ()=> chip.classList.remove('dragging'));
+  });
+
+  document.getElementById('recurToggleRow').addEventListener('click', ()=>{
+    const sw = document.getElementById('recurSwitch');
+    sw.classList.toggle('on');
+    document.getElementById('recurDays').classList.toggle('hidden', !sw.classList.contains('on'));
+  });
+  document.querySelectorAll('.pill.day').forEach(p=>{
+    p.addEventListener('click', ()=> p.classList.toggle('on'));
+  });
+  document.querySelectorAll('.chiprow .pill:not(.day)').forEach(p=>{
+    p.addEventListener('click', ()=>{
+      const row = p.parentElement;
+      if(row.children.length && [...row.children].every(c=>c.classList.contains('pill'))){
+        row.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+        p.classList.add('on');
+      }
+    });
+  });
+
+  document.getElementById('micBtn').addEventListener('click', function(){
+    const btn = this, note = document.getElementById('micNote');
+    if(btn.classList.contains('rec')) return;
+    btn.classList.add('rec');
+    note.textContent = 'מקשיב… "תזכיר לי מחר תדריך בוקר ב-06:00"';
+    setTimeout(()=>{
+      btn.classList.remove('rec');
+      note.textContent = 'זוהה ומולא בטופס למטה ✓';
+      document.getElementById('titleField').textContent = 'תדריך בוקר';
+      document.getElementById('timeField').textContent = '06:00';
+    }, 2200);
+  });
+
+  document.getElementById('rosterDrop').addEventListener('click', function(){
+    this.classList.add('hidden');
+    document.getElementById('rosterParsed').classList.remove('hidden');
+  });
+</script>
