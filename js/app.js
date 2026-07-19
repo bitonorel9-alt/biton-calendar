@@ -434,7 +434,7 @@ const App = (() => {
 
   /* ---------------- ITEM SHEET (add + edit) ---------------- */
   function openItemSheet(existingItem) {
-    const dateStr = existingItem ? existingItem.date : (selectedDay || DB.todayStr());
+    const dateStr = existingItem ? existingItem.date : ((currentTab === 'month' && selectedDay) ? selectedDay : DB.todayStr());
     const chosenType = existingItem ? existingItem.type : (currentTab === 'tasks' ? 'task' : 'event');
     const chosenCat = existingItem ? existingItem.categoryId : (categoriesCache[0] && categoriesCache[0].id);
     const chosenPriority = existingItem ? (existingItem.priority || 'normal') : 'normal';
@@ -558,6 +558,8 @@ const App = (() => {
       await DB.saveItem(item);
       closeItemSheet();
       setTab(currentTab);
+      const [yy, mm, dd] = item.date.split('-');
+      showToast(`נשמר: ${title} · ${dd}.${mm}${item.time ? ' ' + item.time : ''}`);
     });
   }
   function closeItemSheet() {
